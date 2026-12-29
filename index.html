@@ -1,0 +1,61 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Avenue 28 | New Year's Eve 2027</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@700&family=Jost:wght@400;600&display=swap" rel="stylesheet">
+<style>:root{color-scheme:dark}[hidden]{display:none!important}body{margin:0 auto;max-width:640px;padding:16px;background:#000;color:#c5c7cc;font:16px/1.6 Jost,sans-serif;text-align:center}
+h1,h2{font-family:"Cormorant Garamond",serif;color:#f1dfae;line-height:1.15}h1{font-size:2.8rem}nav{text-align:left}nav img,footer img{height:44px}img{max-width:100%}
+button{background:linear-gradient(135deg,#8c6b23,#f1dfae,#c9a44c);color:#000;border:0;padding:12px 22px;margin:4px;font:600 1rem Jost,sans-serif;cursor:pointer;transition:filter .2s}button:hover{filter:brightness(1.15)}button:disabled{opacity:.4}
+form{text-align:left;border:1px solid #c9a44c66;padding:16px}label{display:block;margin:12px 0}input:not([type=radio]){box-sizing:border-box;width:100%;padding:10px;background:#111;color:#fff;border:1px solid #6d5a2c;font:inherit}</style></head><body>
+<nav><img src="logo.png" alt="Avenue 28"></nav>
+<img src="logo.png" alt="Avenue 28 Club & Lounge" width="280">
+<h1>New Year's Eve 2027</h1><h2>Avenue 28 Club &amp; Lounge</h2>
+<p>31 December 2026, 8:30 PM onwards<br>Avenue 28, Hongkong Market, Thimphu<br>Nu. 1,500 per person</p>
+<p>Celebrate the arrival of 2027 with an unforgettable night of music, entertainment and celebration at Avenue 28.</p>
+<p>Red Carpet, Premium Drinks, Photo Booth, Live Music, DJ Music, New Year Countdown</p>
+<button onclick="document.getElementById('book').hidden=false;document.getElementById('book').scrollIntoView()">BOOK NOW</button>
+<p><b>ONLINE BOOKING VALID UNTIL 6:00 PM ONLY.</b><br>Closes 31 December 2026, Bhutan time.</p>
+<section id="book" hidden><button onclick="pick('single')">Single Entry</button><button onclick="pick('group')">Group Entry</button>
+<form id="f" hidden>
+<p>Book by 6:00 PM, 31 December 2026.</p>
+<label id="nameRow">Full name<input name="fullname"></label>
+<label id="peopleRow">Number of people<input name="people" type="number" min="2" max="50" value="2"></label>
+<label>Contact number<input name="phone" type="tel" required pattern="[+0-9 ]{8,16}"></label>
+<label>Email address<input name="email" type="email" required></label>
+<h2 id="total"></h2>
+<p>Pay this exact amount by QR or bank transfer.</p>
+<label><input type="radio" name="method" value="QR" checked> Scan QR code</label>
+<label><input type="radio" name="method" value="BANK"> Direct bank transfer</label>
+<p><img src="payment-qr.png" alt="DK Bank payment QR" width="260"></p>
+<p>Account name: Namkha Demi<br>Bank: DK Bank<br>Account number: 8157344634 <button type="button" onclick="navigator.clipboard.writeText('8157344634');this.textContent='Copied'">Copy</button></p>
+<p>Please transfer the exact amount displayed above and upload your payment confirmation.</p>
+<label>RRNO / transaction reference<input name="rrno" required></label>
+<label>Payment screenshot (JPG or PNG, under 5 MB)<input name="shot" type="file" accept="image/png,image/jpeg" required></label>
+<label>Confirm email address<input name="email2" type="email" required></label>
+<button id="send">Submit booking</button></form>
+<p id="msg" role="status"></p></section>
+<footer><img src="logo.png" alt="Avenue 28"></footer>
+<script>
+// Paste your Apps Script web app address between the quotes.
+const API = "PASTE_WEB_APP_URL_HERE";
+const f = document.getElementById("f"), el = f.elements, $ = id => document.getElementById(id);
+let type;
+const total = () => { const n = type === "single" ? 1 : Number(el.people.value); $("total").textContent = "TOTAL: " + (Number.isInteger(n) && n > 0 && (type === "single" || n > 1) ? "Nu. " + (n * 1500).toLocaleString("en-US") : "enter 2 to 50 people"); };
+function pick(t) {
+  type = t; f.hidden = false; const s = t === "single";
+  $("nameRow").hidden = !s; el.fullname.required = s; $("peopleRow").hidden = s; el.people.disabled = s; total();
+}
+el.people.oninput = total;
+f.onsubmit = async e => {
+  e.preventDefault();
+  const say = t => $("msg").textContent = t, file = el.shot.files[0];
+  if (el.email.value.trim().toLowerCase() !== el.email2.value.trim().toLowerCase()) return say("The two email addresses don't match.");
+  if (file.size > 5242880) return say("Choose an image under 5 MB.");
+  $("send").disabled = true; say("Submitting, please wait...");
+  try {
+    const shot = await new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result.split(",")[1]); r.onerror = no; r.readAsDataURL(file); });
+    const res = await fetch(API, { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ type, name: el.fullname.value, people: el.people.value, phone: el.phone.value, email: el.email.value, method: el.method.value, rrno: el.rrno.value, shot }) });
+    const out = await res.json();
+    if (!out.ok) throw new Error(out.error);
+    f.hidden = true;
+    say("Your booking has been successfully submitted. Your payment is currently awaiting verification by Avenue 28 administration. Your digital ticket and QR code will be sent to your registered email once your payment is approved. Booking ID: " + out.id);
+  } catch (err) { say(err.message); $("send").disabled = false; }
+};
+</script></body></html>
