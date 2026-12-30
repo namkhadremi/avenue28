@@ -7,7 +7,7 @@ form{text-align:left;border:1px solid #c9a44c66;padding:16px}label{display:block
 <nav><img src="logo.png" alt="Avenue 28"></nav>
 <img src="logo.png" alt="Avenue 28 Club & Lounge" width="280">
 <h1>New Year's Eve 2027</h1><h2>Avenue 28 Club &amp; Lounge</h2>
-<p>31 December 2026, 8:30 PM onwards<br>Avenue 28, Hongkong Market, Thimphu<br>Nu. 1,500 per person</p>
+<p>31 December 2026, 8:30 PM onwards<br>Avenue 28, Hongkong Market, Thimphu<br>Nu. 1,300 per person</p>
 <p>Celebrate the arrival of 2027 with an unforgettable night of music, entertainment and celebration at Avenue 28.</p>
 <p>Red Carpet, Premium Drinks, Photo Booth, Live Music, DJ Music, New Year Countdown</p>
 <button onclick="document.getElementById('book').hidden=false;document.getElementById('book').scrollIntoView()">BOOK NOW</button>
@@ -37,7 +37,7 @@ form{text-align:left;border:1px solid #c9a44c66;padding:16px}label{display:block
 const API = "https://script.google.com/macros/s/AKfycbxSW5v6mhTzlh6h8FhVbtpggxToXisQ9jW42LUcY2EfirjTsKLaBVuCFUTubeJFXJLk/exec";
 const f = document.getElementById("f"), el = f.elements, $ = id => document.getElementById(id);
 let type;
-const total = () => { const n = type === "single" ? 1 : Number(el.people.value); $("total").textContent = "TOTAL: " + (Number.isInteger(n) && n > 0 && (type === "single" || n > 1) ? "Nu. " + (n * 1500).toLocaleString("en-US") : "enter 2 to 50 people"); };
+const total = () => { const n = type === "single" ? 1 : Number(el.people.value); $("total").textContent = "TOTAL: " + (Number.isInteger(n) && n > 0 && (type === "single" || n > 1) ? "Nu. " + (n * 1300).toLocaleString("en-US") : "enter 2 to 50 people"); };
 function pick(t) {
   type = t; f.hidden = false; const s = t === "single";
   $("nameRow").hidden = !s; el.fullname.required = s; $("peopleRow").hidden = s; el.people.disabled = s; total();
